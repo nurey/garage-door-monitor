@@ -23,4 +23,11 @@ class GarageDoorMonitorTest < Minitest::Test
       assert_equal :notified, result
     end
   end
+
+  def test_door_open_under_15min_no_notification
+    VCR.use_cassette("door_open_under_15min") do
+      result = @monitor.check
+      assert_equal :ok, result
+    end
+  end
 end

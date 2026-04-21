@@ -61,4 +61,20 @@ class GarageDoorMonitorTest < Minitest::Test
       @monitor.check
     end
   end
+
+  def test_notification_message_includes_duration
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_return(
+             status: 200,
+             body: '{"garageDoorState":"Open","doorUpdateAt":2700000,"doorOpenAt":2700000,"doorCloseAt":9999999,"upTime":841679381}',
+             headers: { "Content-Type" => "application/json" }
+           )
+    WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+           .to_return(status: 200, body: '{}')
+
+    @monitor.check
+
+    assert_requested(:post, "https://ntfy.sh/test-garage-topic",
+                     body: "Garage door has been open for 45 minutes")
+  end
 end

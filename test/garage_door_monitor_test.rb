@@ -37,4 +37,13 @@ class GarageDoorMonitorTest < Minitest::Test
       assert_equal :ok, result
     end
   end
+
+  def test_ratgdo_unreachable_raises_error
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_raise(Errno::ECONNREFUSED)
+
+    assert_raises(Errno::ECONNREFUSED) do
+      @monitor.check
+    end
+  end
 end

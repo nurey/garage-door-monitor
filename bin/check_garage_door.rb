@@ -3,18 +3,20 @@
 
 require_relative "../lib/garage_door_monitor"
 
-ratgdo_ip = ENV.fetch("RATGDO_IP")
-ntfy_topic = ENV.fetch("NTFY_TOPIC")
+begin
+  ratgdo_ip = ENV.fetch("RATGDO_IP")
+  ntfy_topic = ENV.fetch("NTFY_TOPIC")
 
-monitor = GarageDoorMonitor.new(ratgdo_ip: ratgdo_ip, ntfy_topic: ntfy_topic)
-result = monitor.check
+  monitor = GarageDoorMonitor.new(ratgdo_ip: ratgdo_ip, ntfy_topic: ntfy_topic)
+  result = monitor.check
 
-case result
-when :notified
-  $stdout.puts "Notification sent"
-when :ok
-  $stdout.puts "Door OK"
-end
+  case result
+  when :notified
+    $stdout.puts "Notification sent"
+  when :ok
+    $stdout.puts "Door OK"
+  end
 rescue => e
   $stderr.puts "ERROR: #{e.message}"
   exit 1
+end

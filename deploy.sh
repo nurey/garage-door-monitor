@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REMOTE_USER="ilia"
-REMOTE_HOST="10.0.0.118"
+REMOTE_HOST="10.0.0.218"
 REMOTE_DIR="devel/garage-door-monitor"
 REMOTE="${REMOTE_USER}@${REMOTE_HOST}"
 

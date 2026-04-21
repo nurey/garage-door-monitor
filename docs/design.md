@@ -79,9 +79,9 @@ garage-door-monitor/
 
 ## Deployment
 
-Target: Ubuntu 24.04 box at `10.0.0.118` with Ruby 4.0.2 via rbenv.
+Target: Ubuntu 24.04 box at `10.0.0.218` with Ruby 4.0.2 via rbenv.
 
-A `deploy.sh` script automates deployment via SSH to `ilia@10.0.0.118`:
+A `deploy.sh` script automates deployment via SSH to `ilia@10.0.0.218`:
 
 1. Copies project files to `~/devel/garage-door-monitor/` on the remote box via `rsync`
 2. Installs systemd user units by symlinking into `~/.config/systemd/user/`

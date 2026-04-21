@@ -1,0 +1,7 @@
+[Unit]
+Description=Check garage door status and notify if open too long
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/devel/garage-door-monitor/config/garage_door_monitor.env
+ExecStart=%h/.rbenv/shims/ruby %h/devel/garage-door-monitor/bin/check_garage_door.rb

@@ -46,4 +46,19 @@ class GarageDoorMonitorTest < Minitest::Test
       @monitor.check
     end
   end
+
+  def test_ntfy_unreachable_raises_error
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_return(
+             status: 200,
+             body: '{"garageDoorState":"Open","doorUpdateAt":1380000,"doorOpenAt":1380000,"doorCloseAt":9999999,"upTime":841679381}',
+             headers: { "Content-Type" => "application/json" }
+           )
+    WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+           .to_raise(Errno::ECONNREFUSED)
+
+    assert_raises(Errno::ECONNREFUSED) do
+      @monitor.check
+    end
+  end
 end

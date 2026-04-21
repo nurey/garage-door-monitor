@@ -1,0 +1,57 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: http://10.0.0.166/status.json
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Ruby
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: UTF-8
+      string: '{"garageDoorState":"Open","doorUpdateAt":1380000,"doorOpenAt":1380000,"doorCloseAt":9999999,"upTime":841679381}'
+  recorded_at: Mon, 21 Apr 2026 14:00:00 GMT
+- request:
+    method: post
+    uri: https://ntfy.sh/test-garage-topic
+    body:
+      encoding: UTF-8
+      string: Garage door has been open for 23 minutes
+    headers:
+      Title:
+      - Garage Door Alert
+      Priority:
+      - high
+      Tags:
+      - rotating_light
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Ruby
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: UTF-8
+      string: '{"id":"abc123","time":1713708000,"expires":1713751200,"event":"message","topic":"test-garage-topic"}'
+  recorded_at: Mon, 21 Apr 2026 14:00:00 GMT
+recorded_with: VCR 6.0.0

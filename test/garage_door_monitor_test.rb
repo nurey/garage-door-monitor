@@ -62,6 +62,37 @@ class GarageDoorMonitorTest < Minitest::Test
     end
   end
 
+  def test_retries_on_truncated_json
+    truncated = '{"garageDoorState":"Open","doorUpd'
+    valid = '{"garageDoorState":"Open","doorUpdateAt":1380000,"doorOpenAt":1380000,"doorCloseAt":9999999,"upTime":841679381}'
+
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_return(
+             { status: 200, body: truncated },
+             { status: 200, body: valid }
+           )
+    WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+           .to_return(status: 200, body: '{}')
+
+    result = @monitor.check
+    assert_equal :notified, result
+
+    assert_requested(:get, "http://10.0.0.166/status.json", times: 2)
+  end
+
+  def test_raises_after_3_failed_json_parses
+    truncated = '{"garageDoorState":"Open","doorUpd'
+
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_return(status: 200, body: truncated)
+
+    assert_raises(JSON::ParserError) do
+      @monitor.check
+    end
+
+    assert_requested(:get, "http://10.0.0.166/status.json", times: 3)
+  end
+
   def test_notification_message_includes_duration
     WebMock.stub_request(:get, "http://10.0.0.166/status.json")
            .to_return(

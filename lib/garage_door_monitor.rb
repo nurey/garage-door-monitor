@@ -26,8 +26,16 @@ class GarageDoorMonitor
 
   def fetch_status
     uri = URI("http://#{@ratgdo_ip}/status.json")
-    response = Net::HTTP.get_response(uri)
-    JSON.parse(response.body)
+    attempts = 0
+    begin
+      attempts += 1
+      response = Net::HTTP.get_response(uri)
+      JSON.parse(response.body)
+    rescue JSON::ParserError
+      raise if attempts >= 3
+      sleep 2
+      retry
+    end
   end
 
   def send_notification(minutes)

@@ -13,6 +13,8 @@ http_interactions:
       - "*/*"
       User-Agent:
       - Ruby
+      Host:
+      - 10.0.0.166
   response:
     status:
       code: 200
@@ -20,8 +22,18 @@ http_interactions:
     headers:
       Content-Type:
       - application/json
+      Cache-Control:
+      - no-cache, no-store
+      Content-Length:
+      - '1775'
+      Connection:
+      - keep-alive
+      Keep-Alive:
+      - timeout=2000
     body:
       encoding: UTF-8
-      string: '{"garageDoorState":"Closed","doorUpdateAt":1423054,"doorOpenAt":4666973,"doorCloseAt":1423054,"upTime":841679381}'
-  recorded_at: Mon, 21 Apr 2026 14:00:00 GMT
-recorded_with: VCR 6.0.0
+      string: '{"gitRepo":"homekit-ratgdo","upTime":1180773109,"deviceName":"Garage
+        Door","userName":"admin","paired":true,"firmwareVersion":"2.1.4","localIP":"10.0.0.166","subnetMask":"255.255.255.0","gatewayIP":"10.0.0.1","nameserverIP":"10.0.0.1","macAddress":"00:00:00:00:00:00","wifiSSID":"MyNetwork","wifiRSSI":"-68
+        dBm, Channel 9","wifiBSSID":"00:00:00:00:00:00","lockedAP":false,"wifiPower":20,"GDOSecurityType":2,"garageSec1Emulated":false,"garageDoorState":"Closed","garageLockState":"Enabled","garageLightOn":false,"garageMotion":false,"garageObstructed":false,"pinBasedObst":true,"passwordRequired":true,"rebootSeconds":0,"freeHeap":19904,"minHeap":13288,"crashCount":2,"staticIP":false,"syslogEn":false,"syslogIP":"0.0.0.0","syslogPort":514,"syslogFacility":16,"logLevel":3,"TTCseconds":0,"TTClight":true,"motionTriggers":0,"LEDidle":0,"doorUpdateAt":1436904,"doorOpenAt":1473909,"doorCloseAt":1436904,"enableNTP":false,"ntpServer":"pool.ntp.org","timeZone":"America/Toronto;EST5EDT,M3.2.0,M11.1.0","dcOpenClose":false,"dcBypassTTC":false,"obstFromStatus":false,"dcDebounceDuration":50,"qrPayload":"X-HM://0000000000000","batteryState":1,"openingsCount":2788,"builtInTTC":0,"builtInTTCremaining":0,"builtInTTChold":false,"useToggle":false,"openDuration":13,"openHistory":{"max":6,"count":296,"duration":[12521,12565,11910,12557,12551,11914]},"closeDuration":13,"closeHistory":{"max":6,"count":297,"duration":[12724,12712,12721,12075,12743,12745]},"accessoryID":"00:00:00:00:00:00","clients":1,"wifiPhyMode":0,"minStack":928,"webRequests":1260,"webMaxResponseTime":1090,"ttcActive":0}'
+  recorded_at: Sat, 25 Apr 2026 13:10:19 GMT
+recorded_with: VCR 6.4.0

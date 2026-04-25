@@ -1,19 +1,20 @@
 # Garage Door Monitor
 
-Monitors a ratgdo garage door opener and sends push notifications via [ntfy](https://ntfy.sh) when the door has been open for more than 15 minutes. Reminders every 5 minutes until closed.
+Monitors a ratgdo garage door opener and sends push notifications via [ntfy](https://ntfy.sh) when the door has been open too long. Reminders every 5 minutes until closed.
 
 ## Setup
 
 1. Install the ntfy app on your iPhone and subscribe to a secret topic (use a UUID)
 2. Set your topic in `config/garage_door_monitor.env`
-3. Deploy: `./deploy.sh`
+3. Optionally set `OPEN_THRESHOLD_MINUTES` to change the notification threshold (default: 15)
+4. Deploy: `./deploy.sh`
 
 ## How It Works
 
 A Ruby script runs every 5 minutes via systemd timer. Each run:
 
 1. Fetches `http://<ratgdo-ip>/status.json`
-2. If the door is open and has been for 15+ minutes, sends a push notification
+2. If the door is open and has been for longer than the threshold (default 15 minutes), sends a push notification
 3. Otherwise exits silently
 
 No state files, no gems, no database.

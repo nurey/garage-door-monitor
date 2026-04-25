@@ -6,9 +6,11 @@ require "uri"
 
 class GarageDoorMonitor
   DEFAULT_OPEN_THRESHOLD_MINUTES = 15
+  DEFAULT_NTFY_URL = "https://ntfy.sh"
 
-  def initialize(ratgdo_ip:, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES)
+  def initialize(ratgdo_ip:, ntfy_url: DEFAULT_NTFY_URL, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES)
     @ratgdo_ip = ratgdo_ip
+    @ntfy_url = ntfy_url.chomp("/")
     @ntfy_topic = ntfy_topic
     @open_threshold_ms = open_threshold_minutes * 60_000
   end
@@ -42,14 +44,14 @@ class GarageDoorMonitor
   end
 
   def send_notification(minutes)
-    uri = URI("https://ntfy.sh/#{@ntfy_topic}")
+    uri = URI("#{@ntfy_url}/#{@ntfy_topic}")
     request = Net::HTTP::Post.new(uri)
     request["Title"] = "Garage Door Alert"
     request["Priority"] = "high"
     request["Tags"] = "rotating_light"
     request.body = "Garage door has been open for #{minutes} minutes"
 
-    Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) do |http|
+    Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
       http.request(request)
     end
   end

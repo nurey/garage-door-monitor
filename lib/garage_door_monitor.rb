@@ -51,8 +51,10 @@ class GarageDoorMonitor
     request["Tags"] = "rotating_light"
     request.body = "Garage door has been open for #{minutes} minutes"
 
-    Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
       http.request(request)
     end
+
+    $stderr.puts "WARNING: ntfy responded #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
   end
 end

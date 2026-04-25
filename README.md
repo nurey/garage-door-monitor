@@ -78,7 +78,7 @@ env $(cat config/garage_door_monitor.env | xargs) ruby bin/check_garage_door.rb
 
 ## Contributing
 
-Ruby stdlib only at runtime — no gems. Test dependencies (minitest, VCR, webmock) are in the Gemfile under the `:test` group. Tests that exercise the JSON retry logic incur real `sleep` calls (~6s).
+Ruby stdlib only at runtime — no gems. Test dependencies (minitest, VCR, webmock) are in the Gemfile under the `:test` group.
 
 VCR cassettes in `test/cassettes/` are recorded from the live ratgdo device and ntfy. Sensitive fields (MAC address, SSID, HomeKit QR payload) are automatically sanitized by the `before_record` hook in `test/test_helper.rb`. To re-record cassettes, use Docker to avoid macOS local network restrictions on Ruby:
 

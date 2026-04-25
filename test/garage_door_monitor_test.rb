@@ -93,6 +93,26 @@ class GarageDoorMonitorTest < Minitest::Test
     assert_requested(:get, "http://10.0.0.166/status.json", times: 3)
   end
 
+  def test_custom_threshold_notifies_when_exceeded
+    monitor = GarageDoorMonitor.new(
+      ratgdo_ip: "10.0.0.166",
+      ntfy_topic: "test-garage-topic",
+      open_threshold_minutes: 5
+    )
+
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_return(
+             status: 200,
+             body: '{"garageDoorState":"Open","doorUpdateAt":600000,"doorOpenAt":600000,"doorCloseAt":9999999,"upTime":841679381}',
+             headers: { "Content-Type" => "application/json" }
+           )
+    WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+           .to_return(status: 200, body: '{}')
+
+    result = monitor.check
+    assert_equal :notified, result
+  end
+
   def test_notification_message_includes_duration
     WebMock.stub_request(:get, "http://10.0.0.166/status.json")
            .to_return(

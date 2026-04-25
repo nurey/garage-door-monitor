@@ -5,17 +5,18 @@ require "json"
 require "uri"
 
 class GarageDoorMonitor
-  OPEN_THRESHOLD_MS = 900_000
+  DEFAULT_OPEN_THRESHOLD_MINUTES = 15
 
-  def initialize(ratgdo_ip:, ntfy_topic:)
+  def initialize(ratgdo_ip:, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES)
     @ratgdo_ip = ratgdo_ip
     @ntfy_topic = ntfy_topic
+    @open_threshold_ms = open_threshold_minutes * 60_000
   end
 
   def check
     status = fetch_status
     return :ok unless status["garageDoorState"] == "Open"
-    return :ok if status["doorUpdateAt"] < OPEN_THRESHOLD_MS
+    return :ok if status["doorUpdateAt"] < @open_threshold_ms
 
     minutes = status["doorUpdateAt"] / 60_000
     send_notification(minutes)

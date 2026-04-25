@@ -6,8 +6,9 @@ require_relative "../lib/garage_door_monitor"
 begin
   ratgdo_ip = ENV.fetch("RATGDO_IP")
   ntfy_topic = ENV.fetch("NTFY_TOPIC")
+  open_threshold_minutes = Integer(ENV.fetch("OPEN_THRESHOLD_MINUTES", 15))
 
-  monitor = GarageDoorMonitor.new(ratgdo_ip: ratgdo_ip, ntfy_topic: ntfy_topic)
+  monitor = GarageDoorMonitor.new(ratgdo_ip: ratgdo_ip, ntfy_topic: ntfy_topic, open_threshold_minutes: open_threshold_minutes)
   result = monitor.check
 
   case result

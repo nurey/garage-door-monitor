@@ -2,6 +2,8 @@
 
 Monitors a [ratgdo](https://github.com/PaulWieland/ratgdo) garage door opener and sends push notifications via [ntfy](https://ntfy.sh) when the door has been open too long. Reminders every 5 minutes until closed.
 
+Tested with [homekit-ratgdo](https://github.com/ratgdo/homekit-ratgdo) firmware v2.1.4 on a ratgdo v2.53i board (Security+ 2.0, purchased October 2024).
+
 ## Setup
 
 1. Install the ntfy app on your iPhone and subscribe to a secret topic (use a UUID)

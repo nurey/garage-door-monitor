@@ -30,7 +30,9 @@ class GarageDoorMonitor
     attempts = 0
     begin
       attempts += 1
-      response = Net::HTTP.get_response(uri)
+      response = Net::HTTP.start(uri.hostname, uri.port, open_timeout: 5, read_timeout: 5) do |http|
+        http.request(Net::HTTP::Get.new(uri))
+      end
       JSON.parse(response.body)
     rescue JSON::ParserError
       raise if attempts >= 3

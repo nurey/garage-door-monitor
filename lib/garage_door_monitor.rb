@@ -8,11 +8,12 @@ class GarageDoorMonitor
   DEFAULT_OPEN_THRESHOLD_MINUTES = 15
   DEFAULT_NTFY_URL = "https://ntfy.sh"
 
-  def initialize(ratgdo_ip:, ntfy_url: DEFAULT_NTFY_URL, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES)
+  def initialize(ratgdo_ip:, ntfy_url: DEFAULT_NTFY_URL, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES, retry_delay: 2)
     @ratgdo_ip = ratgdo_ip
     @ntfy_url = ntfy_url.chomp("/")
     @ntfy_topic = ntfy_topic
     @open_threshold_ms = open_threshold_minutes * 60_000
+    @retry_delay = retry_delay
   end
 
   def check
@@ -38,7 +39,7 @@ class GarageDoorMonitor
       JSON.parse(response.body)
     rescue JSON::ParserError
       raise if attempts >= 3
-      sleep 2
+      sleep @retry_delay
       retry
     end
   end

@@ -6,7 +6,8 @@ class GarageDoorMonitorTest < Minitest::Test
   def setup
     @monitor = GarageDoorMonitor.new(
       ratgdo_ip: "10.0.0.166",
-      ntfy_topic: "test-garage-topic"
+      ntfy_topic: "test-garage-topic",
+      retry_delay: 0
     )
   end
 
@@ -97,7 +98,8 @@ class GarageDoorMonitorTest < Minitest::Test
     monitor = GarageDoorMonitor.new(
       ratgdo_ip: "10.0.0.166",
       ntfy_topic: "test-garage-topic",
-      open_threshold_minutes: 5
+      open_threshold_minutes: 5,
+      retry_delay: 0
     )
 
     WebMock.stub_request(:get, "http://10.0.0.166/status.json")

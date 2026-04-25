@@ -1,6 +1,6 @@
 # Garage Door Monitor
 
-Monitors a ratgdo garage door opener and sends push notifications via [ntfy](https://ntfy.sh) when the door has been open too long. Reminders every 5 minutes until closed.
+Monitors a [ratgdo](https://github.com/PaulWieland/ratgdo) garage door opener and sends push notifications via [ntfy](https://ntfy.sh) when the door has been open too long. Reminders every 5 minutes until closed.
 
 ## Setup
 
@@ -19,6 +19,36 @@ A Ruby script runs every 5 minutes via systemd timer. Each run:
 3. Otherwise exits silently
 
 No state files, no gems, no database.
+
+## Configuration
+
+All configuration is via environment variables in `config/garage_door_monitor.env`:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `RATGDO_IP` | Yes | — | IP address of your ratgdo device |
+| `NTFY_TOPIC` | Yes | — | ntfy topic to publish notifications to |
+| `OPEN_THRESHOLD_MINUTES` | No | `15` | Minutes before first alert |
+| `NTFY_URL` | No | `https://ntfy.sh` | ntfy server URL |
+
+## Project Structure
+
+```
+├── bin/check_garage_door.rb         # CLI entrypoint
+├── lib/garage_door_monitor.rb       # Core logic (stdlib only: net/http, json, uri)
+├── config/garage_door_monitor.env   # Environment config (gitignored)
+├── systemd/                         # systemd oneshot service + 5-minute timer
+├── deploy.sh                        # rsync + systemd setup via SSH
+└── test/                            # minitest + VCR + webmock
+```
+
+## Deployment
+
+`deploy.sh` rsyncs the project to a remote host and sets up systemd user units. Override the defaults with env vars:
+
+```
+DEPLOY_USER=pi DEPLOY_HOST=192.168.1.50 DEPLOY_DIR=garage-monitor ./deploy.sh
+```
 
 ## Self-Hosting ntfy
 
@@ -43,3 +73,28 @@ bundle exec rake test
 ```
 env $(cat config/garage_door_monitor.env | xargs) ruby bin/check_garage_door.rb
 ```
+
+## Contributing
+
+Ruby stdlib only at runtime — no gems. Test dependencies (minitest, VCR, webmock) are in the Gemfile under the `:test` group. Tests that exercise the JSON retry logic incur real `sleep` calls (~6s).
+
+VCR cassettes in `test/cassettes/` are recorded from the live ratgdo device and ntfy. Sensitive fields (MAC address, SSID, HomeKit QR payload) are automatically sanitized by the `before_record` hook in `test/test_helper.rb`. To re-record cassettes, use Docker to avoid macOS local network restrictions on Ruby:
+
+```
+docker compose run --rm test ruby -e '
+  require "bundler/setup"; require "vcr"; require "webmock"
+  WebMock.allow_net_connect!
+  require_relative "test/test_helper"
+  require_relative "lib/garage_door_monitor"
+  VCR.configure { |c| c.default_cassette_options = { record: :all } }
+  VCR.use_cassette("door_closed") do
+    GarageDoorMonitor.new(ratgdo_ip: "10.0.0.166", ntfy_topic: "test-garage-topic").check
+  end
+'
+```
+
+Repeat for each cassette with the door in the appropriate state (`door_opening`, `door_open_under_15min`, `door_open_over_15min`).
+
+## License
+
+[MIT](LICENSE)

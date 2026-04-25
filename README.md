@@ -7,7 +7,8 @@ Monitors a ratgdo garage door opener and sends push notifications via [ntfy](htt
 1. Install the ntfy app on your iPhone and subscribe to a secret topic (use a UUID)
 2. Set your topic in `config/garage_door_monitor.env`
 3. Optionally set `OPEN_THRESHOLD_MINUTES` to change the notification threshold (default: 15)
-4. Deploy: `./deploy.sh`
+4. Optionally set `NTFY_URL` to use a self-hosted ntfy server (default: `https://ntfy.sh`)
+5. Deploy: `./deploy.sh`
 
 ## How It Works
 
@@ -25,7 +26,7 @@ The default config uses the free public server at `ntfy.sh`. To self-host:
 
 1. Install ntfy on your server ([docs](https://docs.ntfy.sh/install/))
 2. Set up HTTPS via a reverse proxy (nginx, caddy, etc.)
-3. Update `lib/garage_door_monitor.rb` — change `https://ntfy.sh/` in `send_notification` to your server URL
+3. Set `NTFY_URL` in your env file (e.g. `NTFY_URL=https://ntfy.example.com`)
 4. Point the ntfy iPhone app at your server in Settings > Default server
 
 Self-hosting gives you full control over message retention, access control, and removes any dependency on the public server.

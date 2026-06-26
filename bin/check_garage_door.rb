@@ -15,6 +15,8 @@ begin
   case result
   when :notified
     $stdout.puts "Notification sent"
+  when :unreachable
+    $stdout.puts "Unreachable notification sent"
   when :ok
     $stdout.puts "Door OK"
   end

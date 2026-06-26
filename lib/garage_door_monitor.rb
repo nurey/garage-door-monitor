@@ -7,6 +7,14 @@ require "uri"
 class GarageDoorMonitor
   DEFAULT_OPEN_THRESHOLD_MINUTES = 15
   DEFAULT_NTFY_URL = "https://ntfy.sh"
+  NETWORK_ERRORS = [
+    Errno::ECONNREFUSED,
+    Errno::EHOSTUNREACH,
+    Errno::ETIMEDOUT,
+    Net::OpenTimeout,
+    Net::ReadTimeout,
+    SocketError
+  ].freeze
 
   def initialize(ratgdo_ip:, ntfy_url: DEFAULT_NTFY_URL, ntfy_topic:, open_threshold_minutes: DEFAULT_OPEN_THRESHOLD_MINUTES, retry_delay: 2)
     @ratgdo_ip = ratgdo_ip
@@ -17,7 +25,15 @@ class GarageDoorMonitor
   end
 
   def check
-    status = fetch_status
+    status =
+      begin
+        fetch_status
+      rescue *NETWORK_ERRORS => e
+        $stderr.puts "WARNING: ratgdo unreachable at #{@ratgdo_ip}: #{e.message}"
+        send_unreachable_notification
+        return :unreachable
+      end
+
     return :ok unless status["garageDoorState"] == "Open"
     return :ok if status["doorUpdateAt"] < @open_threshold_ms
 
@@ -37,11 +53,20 @@ class GarageDoorMonitor
         http.request(Net::HTTP::Get.new(uri))
       end
       JSON.parse(response.body)
-    rescue JSON::ParserError
+    rescue JSON::ParserError, *NETWORK_ERRORS
       raise if attempts >= 3
       sleep @retry_delay
       retry
     end
+  end
+
+  def send_unreachable_notification
+    post_ntfy(
+      title: "Garage Door Monitor",
+      priority: "default",
+      tags: "warning",
+      body: "Cannot reach ratgdo at #{@ratgdo_ip}"
+    )
   end
 
   def send_notification(minutes)

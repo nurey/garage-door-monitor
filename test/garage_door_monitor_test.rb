@@ -39,13 +39,29 @@ class GarageDoorMonitorTest < Minitest::Test
     end
   end
 
-  def test_ratgdo_unreachable_raises_error
+  def test_ratgdo_unreachable_sends_notification
     WebMock.stub_request(:get, "http://10.0.0.166/status.json")
            .to_raise(Errno::ECONNREFUSED)
+    ntfy = WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+                  .to_return(status: 200, body: "{}")
 
-    assert_raises(Errno::ECONNREFUSED) do
-      @monitor.check
-    end
+    result = @monitor.check
+
+    assert_equal :unreachable, result
+    assert_requested(ntfy)
+  end
+
+  def test_transient_network_error_recovers_without_alert
+    closed = '{"garageDoorState":"Closed","doorUpdateAt":0,"doorOpenAt":0,"doorCloseAt":0,"upTime":1}'
+    WebMock.stub_request(:get, "http://10.0.0.166/status.json")
+           .to_raise(Errno::ECONNREFUSED).then
+           .to_return(status: 200, body: closed, headers: { "Content-Type" => "application/json" })
+    ntfy = WebMock.stub_request(:post, "https://ntfy.sh/test-garage-topic")
+
+    result = @monitor.check
+
+    assert_equal :ok, result
+    assert_not_requested(ntfy)
   end
 
   def test_ntfy_unreachable_raises_error

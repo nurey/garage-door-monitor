@@ -16,9 +16,10 @@ Tested with [homekit-ratgdo](https://github.com/ratgdo/homekit-ratgdo) firmware 
 
 A Ruby script runs every 5 minutes via systemd timer. Each run:
 
-1. Fetches `http://<ratgdo-ip>/status.json`
+1. Fetches `http://<ratgdo-ip>/status.json` (retrying a few times on a network error)
 2. If the door is open and has been for longer than the threshold (default 15 minutes), sends a push notification
-3. Otherwise exits silently
+3. If the ratgdo can't be reached after retries, logs a warning to the journal and sends a default-priority notification — repeating every run until it's reachable again
+4. Otherwise exits silently
 
 No state files, no gems, no database.
 

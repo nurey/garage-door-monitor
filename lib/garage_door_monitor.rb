@@ -45,12 +45,21 @@ class GarageDoorMonitor
   end
 
   def send_notification(minutes)
+    post_ntfy(
+      title: "Garage Door Alert",
+      priority: "high",
+      tags: "rotating_light",
+      body: "Garage door has been open for #{minutes} minutes"
+    )
+  end
+
+  def post_ntfy(title:, priority:, tags:, body:)
     uri = URI("#{@ntfy_url}/#{@ntfy_topic}")
     request = Net::HTTP::Post.new(uri)
-    request["Title"] = "Garage Door Alert"
-    request["Priority"] = "high"
-    request["Tags"] = "rotating_light"
-    request.body = "Garage door has been open for #{minutes} minutes"
+    request["Title"] = title
+    request["Priority"] = priority
+    request["Tags"] = tags
+    request.body = body
 
     response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https") do |http|
       http.request(request)

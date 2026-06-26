@@ -10,6 +10,7 @@ class GarageDoorMonitor
   NETWORK_ERRORS = [
     Errno::ECONNREFUSED,
     Errno::EHOSTUNREACH,
+    Errno::ENETUNREACH,
     Errno::ETIMEDOUT,
     Net::OpenTimeout,
     Net::ReadTimeout,

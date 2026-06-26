@@ -49,6 +49,7 @@ class GarageDoorMonitorTest < Minitest::Test
 
     assert_equal :unreachable, result
     assert_requested(ntfy)
+    assert_requested(:get, "http://10.0.0.166/status.json", times: 3)
   end
 
   def test_transient_network_error_recovers_without_alert

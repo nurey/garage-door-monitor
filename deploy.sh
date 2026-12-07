@@ -7,7 +7,12 @@ REMOTE_DIR="${DEPLOY_DIR:-devel/garage-door-monitor}"
 REMOTE="${REMOTE_USER}@${REMOTE_HOST}"
 
 echo "==> Syncing files to ${REMOTE}:~/${REMOTE_DIR}/"
+# No .ruby-version: on the server the script runs on rbenv's global Ruby, which the
+# homelab's rbenv role keeps installed while it removes superseded patch releases.
+# (rbenv's ruby shim reads .ruby-version from the script's directory up, so a
+# deployed pin would break the monitor once that release is removed.)
 rsync -avz --exclude '.git' --exclude 'test/' --exclude 'Gemfile*' --exclude 'Rakefile' --exclude '.bundle' \
+  --exclude '.ruby-version' \
   "$(dirname "$0")/" "${REMOTE}:~/${REMOTE_DIR}/"
 
 echo "==> Setting up systemd user units"

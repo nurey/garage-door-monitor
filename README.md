@@ -81,22 +81,7 @@ env $(cat config/garage_door_monitor.env | xargs) ruby bin/check_garage_door.rb
 
 Ruby stdlib only at runtime — no gems. Test dependencies (minitest, VCR, webmock) are in the Gemfile under the `:test` group.
 
-VCR cassettes in `test/cassettes/` are recorded from the live ratgdo device and ntfy. Sensitive fields (MAC address, SSID, HomeKit QR payload) are automatically sanitized by the `before_record` hook in `test/test_helper.rb`. To re-record cassettes, use Docker to avoid macOS local network restrictions on Ruby:
-
-```
-docker compose run --rm test ruby -e '
-  require "bundler/setup"; require "vcr"; require "webmock"
-  WebMock.allow_net_connect!
-  require_relative "test/test_helper"
-  require_relative "lib/garage_door_monitor"
-  VCR.configure { |c| c.default_cassette_options = { record: :all } }
-  VCR.use_cassette("door_closed") do
-    GarageDoorMonitor.new(ratgdo_ip: "10.0.0.166", ntfy_topic: "test-garage-topic").check
-  end
-'
-```
-
-Repeat for each cassette with the door in the appropriate state (`door_opening`, `door_open_under_15min`, `door_open_over_15min`).
+VCR cassettes in `test/cassettes/` are recorded from the live ratgdo device and ntfy. Sensitive fields (MAC address, SSID, HomeKit QR payload) are automatically sanitized by the `before_record` hook in `test/test_helper.rb`. When the ratgdo firmware is upgraded, re-record the cassettes so the fixtures match the new payload — see [docs/re-recording-cassettes.md](docs/re-recording-cassettes.md).
 
 ## License
 
